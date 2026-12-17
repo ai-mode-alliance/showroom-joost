@@ -17,6 +17,7 @@
   h2 { font-size:22px; margin:0 0 12px; }
   .label { color:var(--goud); font-size:13px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; margin-bottom:8px; }
   .verzonnen { display:inline-block; border:1px solid var(--goud); color:var(--goud); font-size:13px; font-weight:700; padding:4px 10px; margin:8px 0 24px; }
+  .ytdkop { grid-column:1/-1; margin-top:8px; padding-top:10px; border-top:1px solid var(--lijn); font-size:12px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--goud); }
   .kiezer { margin:0 0 20px; }
   .kiezer select { font:inherit; padding:6px 10px; border:1px solid var(--goud); background:#fff; }
   .kanalen { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:20px; }
@@ -61,13 +62,14 @@
     <div class="scroll"><table>
       <thead><tr><th>Systeem</th><th>Op het scherm</th><th>Naam in het systeem</th><th>Opmerking</th></tr></thead>
       <tbody>
-        <tr><td rowspan="7">GA4</td><td>Sessies</td><td><code>sessions</code></td><td>Bezoeken aan de website</td></tr>
+        <tr><td rowspan="8">GA4</td><td>Sessies</td><td><code>sessions</code></td><td>Bezoeken aan de website</td></tr>
         <tr><td>Aankopen</td><td><code>transactions</code></td><td>Aantal bestellingen</td></tr>
         <tr><td>Omzet</td><td><code>purchaseRevenue</code></td><td>Omzet van die bestellingen</td></tr>
         <tr><td>Conversie</td><td>aankopen gedeeld door sessies</td><td>Zelf uitgerekend</td></tr>
         <tr><td>Gem. orderwaarde</td><td><code>purchaseRevenue</code> gedeeld door <code>transactions</code></td><td>Zelf uitgerekend; staat ook in jullie Excel</td></tr>
         <tr><td>t.o.v. budget</td><td>Budget per week (sessies, aankopen, omzet)</td><td>Nu verzonnen; in het echt uit jullie budgetbestand. Verschil in procenten is zelf uitgerekend</td></tr>
         <tr><td>t.o.v. vorig jaar</td><td>Zelfde week vorig jaar (sessies, aankopen, omzet)</td><td>Nu verzonnen; in het echt dezelfde GA4-cijfers van een jaar eerder (<code>sessions</code>, <code>transactions</code>, <code>purchaseRevenue</code>)</td></tr>
+        <tr><td>Lopend jaar (YTD)</td><td>Sessies, aankopen en omzet opgeteld vanaf week 1 tot en met de gekozen week, met budget en vorig jaar</td><td>Zelf uitgerekend. Week 1 t/m 37 zijn nu verzonnen; in het echt komen ze uit GA4 (zelfde velden als hierboven)</td></tr>
         <tr><td rowspan="4">Google Ads</td><td>Kosten</td><td><code>metrics.cost_micros</code></td><td>Google geeft dit in miljoenste euro's; ik reken het om naar euro's</td></tr>
         <tr><td>Klikken</td><td><code>metrics.clicks</code></td><td></td></tr>
         <tr><td>Conversies</td><td><code>metrics.conversions</code></td><td>Kan een kommagetal zijn</td></tr>
@@ -134,6 +136,21 @@ function maakGrafiek(rij, get, kleur, titel){
 // Volgorde per rij: sessies, aankopen, omzet. Budget = werkelijk / factor.
 const BUDFACTOR = [[1.03,1.05,1.02],[0.98,1.01,1.04],[1.06,0.97,0.95],[1.02,1.08,1.07],[0.99,1.03,1.02],[1.04,1.00,0.98],[1.01,0.96,0.97],[1.05,1.02,1.03],[1.00,1.04,1.06],[1.07,1.03,1.01],[1.02,0.99,1.00],[0.97,1.05,1.04],[1.03,1.06,1.05]];
 const LYFACTOR  = [[1.12,1.10,1.15],[1.08,1.07,1.10],[1.15,1.05,1.02],[1.10,1.12,1.14],[1.07,1.09,1.11],[1.13,1.06,1.08],[1.09,1.04,1.05],[1.14,1.11,1.12],[1.06,1.10,1.13],[1.16,1.09,1.07],[1.11,1.05,1.08],[1.05,1.12,1.10],[1.10,1.13,1.12]];
+// Week 1 t/m 37: verzonnen, zodat het lopende jaar (YTD) een heel jaar beslaat. Per rij: sessies, aankopen, omzet.
+const PRE = [];
+for(let w=1; w<=37; w++){
+  const s = Math.round(42000 + w*240 + 2500*Math.sin(w*1.3));
+  const a = Math.round(s*(0.019 + 0.002*Math.sin(w*0.7)));
+  const o = Math.round(a*(95 + 4*Math.cos(w*0.9)));
+  PRE.push([s,a,o]);
+}
+// Optelsom vanaf week 1 t/m de gekozen week: [werkelijk, budget, vorig jaar]
+function ytd(i, j){
+  let nu=0, bud=0, ly=0;
+  PRE.forEach((r,k)=>{ nu+=r[j]; bud+=r[j]/BUDFACTOR[k%13][j]; ly+=r[j]/LYFACTOR[k%13][j]; });
+  for(let k=0;k<=i;k++){ const v=GA4[k][2+j]; nu+=v; bud+=v/BUDFACTOR[k][j]; ly+=v/LYFACTOR[k][j]; }
+  return [nu,bud,ly];
+}
 function vergelijk(el, tekst, nu, ref){
   const d = nu/ref-1, rg = document.createElement("div");
   rg.className = "v " + (d>=0 ? "op" : "neer");
@@ -154,6 +171,21 @@ function toon(i){
         vergelijk(tegel, "t.o.v. budget", nu, nu/BUDFACTOR[i][j]);
         vergelijk(tegel, "t.o.v. vorig jaar", nu, nu/LYFACTOR[i][j]);
       }
+    }
+    if(id==="ga4"){
+      const kop = document.createElement("div"); kop.className = "ytdkop";
+      kop.textContent = "Lopend jaar tot en met week " + gekozen[0] + " (YTD)";
+      tegels.append(kop);
+      [["Sessies","n"],["Aankopen","n"],["Omzet","eur"]].forEach((m,j)=>{
+        const [nu,bud,ly] = ytd(i,j);
+        const tegel = document.createElement("div"); tegel.className = "tegel";
+        tegel.innerHTML = '<div class="l"></div><div class="w"></div>';
+        tegel.children[0].textContent = m[0] + " YTD";
+        tegel.children[1].textContent = F[m[1]](nu);
+        vergelijk(tegel, "t.o.v. budget", nu, bud);
+        vergelijk(tegel, "t.o.v. vorig jaar", nu, ly);
+        tegels.append(tegel);
+      });
     }
     const gr = box.querySelector(".grafiek"); gr.innerHTML = "";
     const p = document.createElement("p"); p.textContent = k.titel + " (euro's, duizendtallen)";
