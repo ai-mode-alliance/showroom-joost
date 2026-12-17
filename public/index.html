@@ -20,6 +20,7 @@
   section { margin-top:56px; }
   .tools { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; }
   .tool { background:var(--crème); border:1px solid var(--lijn); padding:24px; min-height:140px; }
+  a.tool { color:inherit; text-decoration:none; display:block; }
   .tool .volgt { display:inline-block; margin-top:8px; background:var(--zwart); color:#fff; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:6px 12px; }
   footer { background:var(--crème); text-align:center; padding:24px; font-size:13px; color:#555; }
 </style>
@@ -42,7 +43,7 @@
     <div class="label">Mijn tools</div>
     <h2>Wat ik in deze reeks bouw</h2>
     <div class="tools">
-      <div class="tool"><strong>Tool 1</strong><br><span class="volgt">Volgt</span></div>
+      <a class="tool" href="/tools/weekcijfers/"><strong>Weekcijfers online marketing</strong><br><span>GA4, Google Ads en Meta op één scherm</span><br><span class="volgt">Eerste versie</span></a>
       <div class="tool"><strong>Tool 2</strong><br><span class="volgt">Volgt</span></div>
       <div class="tool"><strong>Tool 3</strong><br><span class="volgt">Volgt</span></div>
     </div>
