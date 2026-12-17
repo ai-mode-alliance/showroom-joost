@@ -47,7 +47,7 @@
   <h1>Weekcijfers online marketing</h1>
   <p id="zin">Laden&hellip;</p>
   <div class="verzonnen">Voorbeeldgegevens, verzonnen</div>
-  <p class="kiezer"><label for="weekkeuze"><strong>Kies een week:</strong></label> <select id="weekkeuze"></select></p>
+  <p class="kiezer"><label for="weekkeuze"><strong>Kies een week:</strong></label> <select id="weekkeuze"></select> &nbsp; <label for="bronkeuze"><strong>Verkeersbron (website):</strong></label> <select id="bronkeuze"></select></p>
 
   <div class="kanalen">
     <div class="kanaal" id="ga4"><h2>Website (GA4)</h2><div class="tegels"></div><div class="grafiek"></div></div>
@@ -62,7 +62,7 @@
     <div class="scroll"><table>
       <thead><tr><th>Systeem</th><th>Op het scherm</th><th>Naam in het systeem</th><th>Opmerking</th></tr></thead>
       <tbody>
-        <tr><td rowspan="8">GA4</td><td>Sessies</td><td><code>sessions</code></td><td>Bezoeken aan de website</td></tr>
+        <tr><td rowspan="9">GA4</td><td>Sessies</td><td><code>sessions</code></td><td>Bezoeken aan de website</td></tr>
         <tr><td>Aankopen</td><td><code>transactions</code></td><td>Aantal bestellingen</td></tr>
         <tr><td>Omzet</td><td><code>purchaseRevenue</code></td><td>Omzet van die bestellingen</td></tr>
         <tr><td>Conversie</td><td>aankopen gedeeld door sessies</td><td>Zelf uitgerekend</td></tr>
@@ -70,6 +70,7 @@
         <tr><td>t.o.v. budget</td><td>Budget per week (sessies, aankopen, omzet)</td><td>Nu verzonnen; in het echt uit jullie budgetbestand. Verschil in procenten is zelf uitgerekend</td></tr>
         <tr><td>t.o.v. vorig jaar</td><td>Zelfde week vorig jaar (sessies, aankopen, omzet)</td><td>Nu verzonnen; in het echt dezelfde GA4-cijfers van een jaar eerder (<code>sessions</code>, <code>transactions</code>, <code>purchaseRevenue</code>)</td></tr>
         <tr><td>Lopend jaar (YTD)</td><td>Sessies, aankopen en omzet opgeteld vanaf week 1 tot en met de gekozen week, met budget en vorig jaar</td><td>Zelf uitgerekend. Week 1 t/m 37 zijn nu verzonnen; in het echt komen ze uit GA4 (zelfde velden als hierboven)</td></tr>
+        <tr><td>Verkeersbron: Totaal, E-mail, SEA, SEO, Socials, AI</td><td><code>sessionDefaultChannelGroup</code> (Email, Paid Search, Organic Search, Organic/Paid Social)</td><td>Alleen op <code>sessionMedium</code> (email, cpc, organic, social) kan ook. AI bestaat niet als standaardgroep in GA4: dat vraagt een eigen kanaalgroep op <code>sessionSource</code> (bijv. chatgpt.com, perplexity.ai). Cijfers per bron zijn nu verzonnen</td></tr>
         <tr><td rowspan="4">Google Ads</td><td>Kosten</td><td><code>metrics.cost_micros</code></td><td>Google geeft dit in miljoenste euro's; ik reken het om naar euro's</td></tr>
         <tr><td>Klikken</td><td><code>metrics.clicks</code></td><td></td></tr>
         <tr><td>Conversies</td><td><code>metrics.conversions</code></td><td>Kan een kommagetal zijn</td></tr>
@@ -144,11 +145,31 @@ for(let w=1; w<=37; w++){
   const o = Math.round(a*(95 + 4*Math.cos(w*0.9)));
   PRE.push([s,a,o]);
 }
+// Verkeersbron (sessiemedium): verzonnen verdeling van het totaal. [naam, aandeel sessies, conversie-factor, orderwaarde-factor]
+// De vijf bronnen samen zijn ruim 80% van het verkeer; de rest (o.a. direct) zit alleen in Totaal.
+const BRONNEN = {
+  totaal:  ["Totaal website", 1, 1, 1],
+  email:   ["E-mail", 0.12, 1.15, 1.00],
+  sea:     ["SEA (betaald zoeken)", 0.28, 0.95, 1.05],
+  seo:     ["SEO (gratis zoeken)", 0.30, 1.05, 1.00],
+  socials: ["Socials", 0.10, 0.55, 0.85],
+  ai:      ["AI (o.a. ChatGPT)", 0.02, 1.20, 1.10]
+};
+function bronCijfers(r3, b, w){
+  if(b==="totaal") return r3;
+  const [, aandeel, conv, orderw] = BRONNEN[b], nr = Object.keys(BRONNEN).indexOf(b);
+  const s = Math.round(r3[0]*aandeel*(1+0.06*Math.sin(w*1.1+nr)));
+  const a = Math.round(s*(r3[1]/r3[0])*conv);
+  const o = Math.round(a*(r3[2]/r3[1])*orderw);
+  return [s,a,o];
+}
+const bronRijen = b => GA4.map(r=>[r[0],r[1],...bronCijfers([r[2],r[3],r[4]],b,r[0])]);
+const bronVoor  = b => PRE.map((r,j)=>bronCijfers(r,b,j+1));
 // Optelsom vanaf week 1 t/m de gekozen week: [werkelijk, budget, vorig jaar]
-function ytd(i, j){
+function ytd(G, P, i, j){
   let nu=0, bud=0, ly=0;
-  PRE.forEach((r,k)=>{ nu+=r[j]; bud+=r[j]/BUDFACTOR[k%13][j]; ly+=r[j]/LYFACTOR[k%13][j]; });
-  for(let k=0;k<=i;k++){ const v=GA4[k][2+j]; nu+=v; bud+=v/BUDFACTOR[k][j]; ly+=v/LYFACTOR[k][j]; }
+  P.forEach((r,k)=>{ nu+=r[j]; bud+=r[j]/BUDFACTOR[k%13][j]; ly+=r[j]/LYFACTOR[k%13][j]; });
+  for(let k=0;k<=i;k++){ const v=G[k][2+j]; nu+=v; bud+=v/BUDFACTOR[k][j]; ly+=v/LYFACTOR[k][j]; }
   return [nu,bud,ly];
 }
 function vergelijk(el, tekst, nu, ref){
@@ -160,6 +181,9 @@ function vergelijk(el, tekst, nu, ref){
 
 // Toon de gekozen week (i = plek in de lijst, minimaal 1 omdat we met de week ervoor vergelijken)
 function toon(i){
+  const bron = document.getElementById("bronkeuze").value, G = bronRijen(bron), P = bronVoor(bron);
+  kanalen.ga4.rij = G;
+  document.querySelector("#ga4 h2").textContent = "Website (GA4): " + BRONNEN[bron][0];
   for(const id in kanalen){
     const k = kanalen[id], box = document.getElementById(id);
     const gekozen = k.rij[i], vorige = k.rij[i-1];
@@ -177,7 +201,7 @@ function toon(i){
       kop.textContent = "Lopend jaar tot en met week " + gekozen[0] + " (YTD)";
       tegels.append(kop);
       [["Sessies","n"],["Aankopen","n"],["Omzet","eur"]].forEach((m,j)=>{
-        const [nu,bud,ly] = ytd(i,j);
+        const [nu,bud,ly] = ytd(G,P,i,j);
         const tegel = document.createElement("div"); tegel.className = "tegel";
         tegel.innerHTML = '<div class="l"></div><div class="w"></div>';
         tegel.children[0].textContent = m[0] + " YTD";
@@ -191,15 +215,18 @@ function toon(i){
     const p = document.createElement("p"); p.textContent = k.titel + " (euro's, duizendtallen)";
     gr.append(p, maakGrafiek(k.rij,k.waarde,k.kleur,k.titel));
   }
-  const g = GA4[i], gv = GA4[i-1], ga = GADS[i], me = META[i];
+  const g = G[i], gv = G[i-1], ga = GADS[i], me = META[i];
   document.getElementById("zin").textContent =
-    "Week "+g[0]+": de website haalde "+eur.format(g[4])+" omzet ("+pcv.format((g[4]-gv[4])/gv[4])+" ten opzichte van week "+gv[0]+"). "+
+    "Week "+g[0]+": "+(bron==="totaal" ? "de website" : "verkeer uit "+BRONNEN[bron][0])+" haalde "+eur.format(g[4])+" omzet ("+pcv.format((g[4]-gv[4])/gv[4])+" ten opzichte van week "+gv[0]+"). "+
     "Opbrengst per euro advertentiekosten: Google Ads "+F.x(ga[5]/ga[2])+", Meta "+F.x(me[5]/me[2])+".";
 }
 const kies = document.getElementById("weekkeuze");
 GA4.forEach((r,i)=>{ if(i>0){ const o=document.createElement("option"); o.value=i; o.textContent="Week "+r[0]+" (vanaf "+r[1].split("-").reverse().join("-")+")"; kies.append(o);} });
 kies.value = GA4.length-1;
+const bronKies = document.getElementById("bronkeuze");
+for(const b in BRONNEN){ const o=document.createElement("option"); o.value=b; o.textContent=BRONNEN[b][0]; bronKies.append(o); }
 kies.addEventListener("change", ()=>toon(Number(kies.value)));
+bronKies.addEventListener("change", ()=>toon(Number(kies.value)));
 toon(GA4.length-1);
 </script>
 </body>
