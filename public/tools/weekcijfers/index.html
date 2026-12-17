@@ -17,6 +17,8 @@
   h2 { font-size:22px; margin:0 0 12px; }
   .label { color:var(--goud); font-size:13px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; margin-bottom:8px; }
   .verzonnen { display:inline-block; border:1px solid var(--goud); color:var(--goud); font-size:13px; font-weight:700; padding:4px 10px; margin:8px 0 24px; }
+  .kiezer { margin:0 0 20px; }
+  .kiezer select { font:inherit; padding:6px 10px; border:1px solid var(--goud); background:#fff; }
   .kanalen { display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:20px; }
   .kanaal { background:var(--crème); border:1px solid var(--lijn); padding:20px; }
   .tegels { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
@@ -44,6 +46,7 @@
   <h1>Weekcijfers online marketing</h1>
   <p id="zin">Laden&hellip;</p>
   <div class="verzonnen">Voorbeeldgegevens, verzonnen</div>
+  <p class="kiezer"><label for="weekkeuze"><strong>Kies een week:</strong></label> <select id="weekkeuze"></select></p>
 
   <div class="kanalen">
     <div class="kanaal" id="ga4"><h2>Website (GA4)</h2><div class="tegels"></div><div class="grafiek"></div></div>
@@ -124,19 +127,27 @@ function maakGrafiek(rij, get, kleur, titel){
   return svg;
 }
 
-for(const id in kanalen){
-  const k = kanalen[id], box = document.getElementById(id);
-  const laatste = k.rij[k.rij.length-1], vorige = k.rij[k.rij.length-2];
-  const tegels = box.querySelector(".tegels");
-  k.tegels.forEach(t=>tegels.append(maakTegel(t[0],t[1],t[2],t[3],laatste,vorige)));
-  const gr = box.querySelector(".grafiek");
-  const p = document.createElement("p"); p.textContent = k.titel + " (euro's, duizendtallen)";
-  gr.append(p, maakGrafiek(k.rij,k.waarde,k.kleur,k.titel));
+// Toon de gekozen week (i = plek in de lijst, minimaal 1 omdat we met de week ervoor vergelijken)
+function toon(i){
+  for(const id in kanalen){
+    const k = kanalen[id], box = document.getElementById(id);
+    const gekozen = k.rij[i], vorige = k.rij[i-1];
+    const tegels = box.querySelector(".tegels"); tegels.innerHTML = "";
+    k.tegels.forEach(t=>tegels.append(maakTegel(t[0],t[1],t[2],t[3],gekozen,vorige)));
+    const gr = box.querySelector(".grafiek"); gr.innerHTML = "";
+    const p = document.createElement("p"); p.textContent = k.titel + " (euro's, duizendtallen)";
+    gr.append(p, maakGrafiek(k.rij,k.waarde,k.kleur,k.titel));
+  }
+  const g = GA4[i], gv = GA4[i-1], ga = GADS[i], me = META[i];
+  document.getElementById("zin").textContent =
+    "Week "+g[0]+": de website haalde "+eur.format(g[4])+" omzet ("+pcv.format((g[4]-gv[4])/gv[4])+" ten opzichte van week "+gv[0]+"). "+
+    "Opbrengst per euro advertentiekosten: Google Ads "+F.x(ga[5]/ga[2])+", Meta "+F.x(me[5]/me[2])+".";
 }
-const g = GA4[GA4.length-1], gv = GA4[GA4.length-2];
-document.getElementById("zin").textContent =
-  "Week "+g[0]+": de website haalde "+eur.format(g[4])+" omzet ("+pcv.format((g[4]-gv[4])/gv[4])+" ten opzichte van week "+gv[0]+"). "+
-  "Opbrengst per euro advertentiekosten: Google Ads "+F.x(GADS[GADS.length-1][5]/GADS[GADS.length-1][2])+", Meta "+F.x(META[META.length-1][5]/META[META.length-1][2])+".";
+const kies = document.getElementById("weekkeuze");
+GA4.forEach((r,i)=>{ if(i>0){ const o=document.createElement("option"); o.value=i; o.textContent="Week "+r[0]+" (vanaf "+r[1].split("-").reverse().join("-")+")"; kies.append(o);} });
+kies.value = GA4.length-1;
+kies.addEventListener("change", ()=>toon(Number(kies.value)));
+toon(GA4.length-1);
 </script>
 </body>
 </html>
