@@ -61,11 +61,13 @@
     <div class="scroll"><table>
       <thead><tr><th>Systeem</th><th>Op het scherm</th><th>Naam in het systeem</th><th>Opmerking</th></tr></thead>
       <tbody>
-        <tr><td rowspan="5">GA4</td><td>Sessies</td><td><code>sessions</code></td><td>Bezoeken aan de website</td></tr>
+        <tr><td rowspan="7">GA4</td><td>Sessies</td><td><code>sessions</code></td><td>Bezoeken aan de website</td></tr>
         <tr><td>Aankopen</td><td><code>transactions</code></td><td>Aantal bestellingen</td></tr>
         <tr><td>Omzet</td><td><code>purchaseRevenue</code></td><td>Omzet van die bestellingen</td></tr>
         <tr><td>Conversie</td><td>aankopen gedeeld door sessies</td><td>Zelf uitgerekend</td></tr>
         <tr><td>Gem. orderwaarde</td><td><code>purchaseRevenue</code> gedeeld door <code>transactions</code></td><td>Zelf uitgerekend; staat ook in jullie Excel</td></tr>
+        <tr><td>t.o.v. budget</td><td>Budget per week (sessies, aankopen, omzet)</td><td>Nu verzonnen; in het echt uit jullie budgetbestand. Verschil in procenten is zelf uitgerekend</td></tr>
+        <tr><td>t.o.v. vorig jaar</td><td>Zelfde week vorig jaar (sessies, aankopen, omzet)</td><td>Nu verzonnen; in het echt dezelfde GA4-cijfers van een jaar eerder (<code>sessions</code>, <code>transactions</code>, <code>purchaseRevenue</code>)</td></tr>
         <tr><td rowspan="4">Google Ads</td><td>Kosten</td><td><code>metrics.cost_micros</code></td><td>Google geeft dit in miljoenste euro's; ik reken het om naar euro's</td></tr>
         <tr><td>Klikken</td><td><code>metrics.clicks</code></td><td></td></tr>
         <tr><td>Conversies</td><td><code>metrics.conversions</code></td><td>Kan een kommagetal zijn</td></tr>
@@ -128,6 +130,17 @@ function maakGrafiek(rij, get, kleur, titel){
   return svg;
 }
 
+// Budget en vorig jaar (LY): verzonnen. Per week een factor ten opzichte van het werkelijke cijfer.
+// Volgorde per rij: sessies, aankopen, omzet. Budget = werkelijk / factor.
+const BUDFACTOR = [[1.03,1.05,1.02],[0.98,1.01,1.04],[1.06,0.97,0.95],[1.02,1.08,1.07],[0.99,1.03,1.02],[1.04,1.00,0.98],[1.01,0.96,0.97],[1.05,1.02,1.03],[1.00,1.04,1.06],[1.07,1.03,1.01],[1.02,0.99,1.00],[0.97,1.05,1.04],[1.03,1.06,1.05]];
+const LYFACTOR  = [[1.12,1.10,1.15],[1.08,1.07,1.10],[1.15,1.05,1.02],[1.10,1.12,1.14],[1.07,1.09,1.11],[1.13,1.06,1.08],[1.09,1.04,1.05],[1.14,1.11,1.12],[1.06,1.10,1.13],[1.16,1.09,1.07],[1.11,1.05,1.08],[1.05,1.12,1.10],[1.10,1.13,1.12]];
+function vergelijk(el, tekst, nu, ref){
+  const d = nu/ref-1, rg = document.createElement("div");
+  rg.className = "v " + (d>=0 ? "op" : "neer");
+  rg.textContent = (d>0?"▲ ":d<0?"▼ ":"") + pcv.format(d) + " " + tekst;
+  el.append(rg);
+}
+
 // Toon de gekozen week (i = plek in de lijst, minimaal 1 omdat we met de week ervoor vergelijken)
 function toon(i){
   for(const id in kanalen){
@@ -135,6 +148,13 @@ function toon(i){
     const gekozen = k.rij[i], vorige = k.rij[i-1];
     const tegels = box.querySelector(".tegels"); tegels.innerHTML = "";
     k.tegels.forEach(t=>tegels.append(maakTegel(t[0],t[1],t[2],t[3],gekozen,vorige)));
+    if(id==="ga4"){
+      for(let j=0;j<3;j++){
+        const nu = gekozen[2+j], tegel = tegels.children[j];
+        vergelijk(tegel, "t.o.v. budget", nu, nu/BUDFACTOR[i][j]);
+        vergelijk(tegel, "t.o.v. vorig jaar", nu, nu/LYFACTOR[i][j]);
+      }
+    }
     const gr = box.querySelector(".grafiek"); gr.innerHTML = "";
     const p = document.createElement("p"); p.textContent = k.titel + " (euro's, duizendtallen)";
     gr.append(p, maakGrafiek(k.rij,k.waarde,k.kleur,k.titel));
