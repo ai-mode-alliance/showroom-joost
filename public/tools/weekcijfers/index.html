@@ -61,10 +61,11 @@
     <div class="scroll"><table>
       <thead><tr><th>Systeem</th><th>Op het scherm</th><th>Naam in het systeem</th><th>Opmerking</th></tr></thead>
       <tbody>
-        <tr><td rowspan="4">GA4</td><td>Sessies</td><td><code>sessions</code></td><td>Bezoeken aan de website</td></tr>
+        <tr><td rowspan="5">GA4</td><td>Sessies</td><td><code>sessions</code></td><td>Bezoeken aan de website</td></tr>
         <tr><td>Aankopen</td><td><code>transactions</code></td><td>Aantal bestellingen</td></tr>
         <tr><td>Omzet</td><td><code>purchaseRevenue</code></td><td>Omzet van die bestellingen</td></tr>
         <tr><td>Conversie</td><td>aankopen gedeeld door sessies</td><td>Zelf uitgerekend</td></tr>
+        <tr><td>Gem. orderwaarde</td><td><code>purchaseRevenue</code> gedeeld door <code>transactions</code></td><td>Zelf uitgerekend; staat ook in jullie Excel</td></tr>
         <tr><td rowspan="4">Google Ads</td><td>Kosten</td><td><code>metrics.cost_micros</code></td><td>Google geeft dit in miljoenste euro's; ik reken het om naar euro's</td></tr>
         <tr><td>Klikken</td><td><code>metrics.clicks</code></td><td></td></tr>
         <tr><td>Conversies</td><td><code>metrics.conversions</code></td><td>Kan een kommagetal zijn</td></tr>
@@ -93,7 +94,7 @@ const x2 = new Intl.NumberFormat("nl-NL",{minimumFractionDigits:2,maximumFractio
 const F = { n:v=>nf.format(v), eur:v=>eur.format(v), pct:v=>pc.format(v), x:v=>x2.format(v)+"x" };
 
 const kanalen = {
-  ga4:  { rij:GA4,  waarde:r=>r[4], tegels:[["Sessies","n",r=>r[2],"op"],["Aankopen","n",r=>r[3],"op"],["Omzet","eur",r=>r[4],"op"],["Conversie","pct",r=>r[3]/r[2],"op"]], kleur:"#080808", titel:"Omzet per week" },
+  ga4:  { rij:GA4,  waarde:r=>r[4], tegels:[["Sessies","n",r=>r[2],"op"],["Aankopen","n",r=>r[3],"op"],["Omzet","eur",r=>r[4],"op"],["Conversie","pct",r=>r[3]/r[2],"op"],["Gem. orderwaarde","eur",r=>r[4]/r[3],"op"]], kleur:"#080808", titel:"Omzet per week" },
   gads: { rij:GADS, waarde:r=>r[5], tegels:[["Kosten","eur",r=>r[2],"neutraal"],["Klikken","n",r=>r[3],"op"],["Conversies","n",r=>r[4],"op"],["ROAS","x",r=>r[5]/r[2],"op"]], kleur:"#9a7b4f", titel:"Conversiewaarde per week" },
   meta: { rij:META, waarde:r=>r[5], tegels:[["Uitgaven","eur",r=>r[2],"neutraal"],["Klikken","n",r=>r[3],"op"],["Aankopen","n",r=>r[4],"op"],["ROAS","x",r=>r[5]/r[2],"op"]], kleur:"#5b6b7a", titel:"Aankoopwaarde per week" }
 };
