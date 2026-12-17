@@ -1,8 +1,53 @@
 <!doctype html>
 <html lang="nl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Showroom</title></head>
-<body style="font-family:system-ui,sans-serif;max-width:640px;margin:80px auto;padding:0 20px">
-<h1>Showroom</h1>
-<p>Hier komt straks je eigen showroom. Komt eraan.</p>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Showroom van Joost</title>
+<style>
+  :root { --crème:#f4f1e8; --zwart:#080808; --goud:#9a7b4f; --lijn:#ddd6c4; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Lato,"Avenir Next",Avenir,"Segoe UI","Helvetica Neue",Arial,sans-serif; color:var(--zwart); background:#fff; line-height:1.6; }
+  .balk { background:var(--zwart); color:#fff; font-size:13px; text-align:center; padding:8px 16px; letter-spacing:.02em; }
+  header { background:var(--crème); padding:28px 20px; text-align:center; border-bottom:1px solid var(--lijn); }
+  header .merk { font-family:Georgia,"Times New Roman",serif; font-size:28px; letter-spacing:.18em; text-transform:uppercase; }
+  main { max-width:860px; margin:0 auto; padding:48px 20px 72px; }
+  h1,h2 { font-family:Georgia,"Times New Roman",serif; font-weight:400; }
+  h1 { font-size:40px; margin:0 0 8px; }
+  h2 { font-size:24px; margin:0 0 12px; }
+  .label { color:var(--goud); font-size:13px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; margin-bottom:12px; }
+  .intro { font-size:18px; max-width:620px; }
+  section { margin-top:56px; }
+  .tools { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; }
+  .tool { background:var(--crème); border:1px solid var(--lijn); padding:24px; min-height:140px; }
+  .tool .volgt { display:inline-block; margin-top:8px; background:var(--zwart); color:#fff; font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; padding:6px 12px; }
+  footer { background:var(--crème); text-align:center; padding:24px; font-size:13px; color:#555; }
+</style>
+</head>
+<body>
+<div class="balk">Showroom van Joost &middot; AI Mode Alliance</div>
+<header><div class="merk">Showroom</div></header>
+<main>
+  <div class="label">Welkom</div>
+  <h1>Showroom van Joost</h1>
+  <p class="intro">Hier laat ik zien wat ik bouw in de Claude Code-sessies van de AI Mode Alliance.</p>
+
+  <section>
+    <div class="label">Over mij</div>
+    <h2>Wie ben ik</h2>
+    <p>Ik ben Joost en ik werk met data bij Rinsma Modeplein, een van de grootste modewinkels van Nederland.</p>
+  </section>
+
+  <section>
+    <div class="label">Mijn tools</div>
+    <h2>Wat ik in deze reeks bouw</h2>
+    <div class="tools">
+      <div class="tool"><strong>Tool 1</strong><br><span class="volgt">Volgt</span></div>
+      <div class="tool"><strong>Tool 2</strong><br><span class="volgt">Volgt</span></div>
+      <div class="tool"><strong>Tool 3</strong><br><span class="volgt">Volgt</span></div>
+    </div>
+  </section>
+</main>
+<footer>Gemaakt met Claude Code</footer>
 </body>
 </html>
